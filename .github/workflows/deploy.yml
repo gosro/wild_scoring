@@ -7,6 +7,9 @@ on:
 
 permissions:
   contents: read
+  # administration нужен, чтобы configure-pages мог включить Pages
+  # автоматически через enablement: true.
+  administration: write
   pages: write
   id-token: write
 
@@ -23,7 +26,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
@@ -39,7 +42,11 @@ jobs:
           # base берётся из имени репозитория, чтобы не править vite.config вручную.
           VITE_BASE: /${{ github.event.repository.name }}/
 
+      # enablement: true включает Pages сам, если он ещё не включён
+      # в настройках репозитория — иначе шаг падает с «Get Pages site failed».
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
