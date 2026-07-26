@@ -53,9 +53,10 @@ npm run preview   # посмотреть собранную версию
 ## Деплой на GitHub Pages
 
 1. Запушьте репозиторий на GitHub.
-2. Пуш в `main` собирает и публикует сайт автоматически.
+2. **Settings → Pages → Source: GitHub Actions.** Обязательный шаг: без него `configure-pages` падает с `Get Pages site failed`. Автоматически включить Pages из workflow нельзя — для этого нужны права, недоступные в `permissions`.
+3. Дальше пуш в `main` собирает и публикует сайт сам.
 
-Workflow включает Pages сам через `enablement: true`, поэтому настройки трогать не обязательно. Если шаг всё же падает с `Get Pages site failed` — включите вручную: Settings → Pages → Source: **GitHub Actions**, затем перезапустите ран.
+Если первый ран упал до включения Pages — Actions → упавший ран → **Re-run all jobs**.
 
 Тесты запускаются до сборки: падение теста останавливает деплой.
 
