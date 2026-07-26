@@ -33,11 +33,48 @@ jobs:
       - name: Тесты расчётного слоя
         run: npm run test -- --run
 
+      # base берётся из имени репозитория, чтобы не править vite.config вручную.
+      # github.repository имеет вид «владелец/репозиторий» и заполнен на любом
+      # событии, включая workflow_dispatch — в отличие от
+      # github.event.repository.name, который на dispatch пуст и давал base «//».
+      # Браузер читает «//assets/...» как протокол-относительный URL с хостом
+      # assets, скрипт не загружается и страница остаётся белой.
+      - name: Определить base для Vite
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          REPO_NAME="${REPOSITORY#*/}"
+          if [ -z "$REPO_NAME" ]; then
+            echo "Не удалось определить имя репозитория" >&2
+            exit 1
+          fi
+          # Репозиторий вида <username>.github.io отдаётся из корня домена.
+          case "$REPO_NAME" in
+            *.github.io) VITE_BASE="/" ;;
+            *) VITE_BASE="/$REPO_NAME/" ;;
+          esac
+          echo "VITE_BASE=$VITE_BASE" >> "$GITHUB_ENV"
+          echo "base для сборки: $VITE_BASE"
+
       - name: Сборка
         run: npm run build
-        env:
-          # base берётся из имени репозитория, чтобы не править vite.config вручную.
-          VITE_BASE: /${{ github.event.repository.name }}/
+
+      - name: Проверить пути ассетов
+        run: |
+          # Ловим «//assets» и другие битые пути до публикации: успешный деплой
+          # с такими путями даёт белую страницу без единой ошибки в логе.
+          if grep -qE '(src|href)="//' dist/index.html; then
+            echo "В dist/index.html протокол-относительные пути — сайт будет белым:" >&2
+            grep -E '(src|href)="//' dist/index.html >&2
+            exit 1
+          fi
+          if ! grep -q "$VITE_BASE" dist/index.html; then
+            echo "В dist/index.html нет ожидаемого base $VITE_BASE:" >&2
+            grep -E '<script|stylesheet' dist/index.html >&2
+            exit 1
+          fi
+          echo "Пути ассетов корректны:"
+          grep -E '<script|stylesheet' dist/index.html
 
       # Требует включённого Pages: Settings → Pages → Source: GitHub Actions.
       # Иначе шаг падает с «Get Pages site failed».
