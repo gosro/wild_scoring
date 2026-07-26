@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-surface: oklch(99% 0 0);
+  --color-surface-muted: oklch(97% 0.002 250);
+  --color-border-soft: oklch(91% 0.004 250);
+  --color-ink: oklch(24% 0.01 250);
+  --color-ink-muted: oklch(52% 0.012 250);
+  --color-ink-faint: oklch(64% 0.01 250);
+
+  --color-good: oklch(56% 0.14 150);
+  --color-warn: oklch(72% 0.15 78);
+  --color-bad: oklch(56% 0.19 25);
+
+  --color-good-soft: oklch(96% 0.03 150);
+  --color-warn-soft: oklch(97% 0.04 85);
+  --color-bad-soft: oklch(96% 0.03 25);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-surface-muted);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Числовые поля: правое выравнивание и без стрелок-спиннеров. */
+input[type='number'] {
+  text-align: right;
+  -moz-appearance: textfield;
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break-before {
+    break-before: page;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+
+  /* Все блоки формы раскрыты, прилипающие элементы в потоке. */
+  details {
+    display: block;
+  }
+
+  .sticky {
+    position: static !important;
+  }
+}

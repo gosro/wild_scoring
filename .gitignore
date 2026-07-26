@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+*.local
+
+.DS_Store
+*.log
+logs
+
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Временные скрипты браузерных проверок
+*.tmp.mjs
